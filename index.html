@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Meus Hábitos — Tracker Diário</title>
+  <meta name="description" content="Tracker de hábitos mobile-first com check diário, sequência de dias (streak) e visão mensal em heatmap." />
+  <meta name="theme-color" content="#15803D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hábitos" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div>
+        <h1 class="app-title">Meus Hábitos</h1>
+        <p id="selected-date-label" class="date-subtitle"></p>
+      </div>
+      <div class="header-actions">
+        <button id="add-habit-btn" class="btn-add" type="button">
+          <span>+ Hábito</span>
+        </button>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Alternar tema" title="Alternar tema">
+          <svg id="icon-sun" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="icon-moon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <button id="menu-btn" class="icon-btn" type="button" aria-label="Opções e backup" title="Opções e backup">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="1"></circle>
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="12" cy="19" r="1"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- KPI Summary Strip -->
+      <section class="stats-grid" aria-label="Resumo de consistência">
+        <article class="stat-card">
+          <span class="stat-label">Progresso do dia</span>
+          <strong id="stat-today" class="stat-value">0/0</strong>
+          <div class="progress-track">
+            <div id="stat-today-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Sequência atual</span>
+          <strong id="stat-streak" class="stat-value">0 dias</strong>
+          <span id="stat-best-streak" class="stat-sub">Recorde: 0d</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Consistência mês</span>
+          <strong id="stat-month-rate" class="stat-value">0%</strong>
+          <span id="stat-month-checks" class="stat-sub">0 checks</span>
+        </article>
+      </section>
+
+      <!-- 7-Day Quick Selector -->
+      <section class="week-strip-wrap" aria-label="Últimos 7 dias">
+        <div id="week-strip" class="week-strip"></div>
+      </section>
+
+      <!-- Daily Checklist -->
+      <section class="section-card" aria-label="Check diário de hábitos">
+        <div class="section-header">
+          <h2 id="checklist-heading" class="section-title">Check de hoje</h2>
+          <button id="jump-today-btn" class="link-btn hidden" type="button">Voltar para hoje</button>
+        </div>
+        <ul id="habit-list" class="habit-list"></ul>
+      </section>
+
+      <!-- Monthly Heatmap View -->
+      <section class="section-card" aria-label="Visão do mês">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Visão do mês</h2>
+            <p id="month-hint" class="section-sub">Toque em um dia para abrir ou marcar</p>
+          </div>
+          <div class="month-nav">
+            <button id="prev-month-btn" class="icon-btn-sm" type="button" aria-label="Mês anterior">‹</button>
+            <span id="month-label" class="month-label"></span>
+            <button id="next-month-btn" class="icon-btn-sm" type="button" aria-label="Próximo mês">›</button>
+          </div>
+        </div>
+
+        <div id="habit-filter-pills" class="filter-pills" role="tablist" aria-label="Filtrar calendário por hábito"></div>
+
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+        </div>
+        <div id="month-grid" class="month-grid"></div>
+
+        <div class="heatmap-legend" id="heatmap-legend">
+          <span>Menos</span>
+          <span class="legend-box lvl-0"></span>
+          <span class="legend-box lvl-1"></span>
+          <span class="legend-box lvl-2"></span>
+          <span class="legend-box lvl-3"></span>
+          <span>Mais</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Habit Bottom Sheet -->
+  <div id="habit-sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="habit-sheet-title">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="habit-sheet-title" class="sheet-title">Novo hábito</h2>
+        <button id="habit-sheet-close" class="icon-btn" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <form id="habit-form" class="sheet-body">
+        <div class="field">
+          <label for="habit-name-input">Nome do hábito</label>
+          <input id="habit-name-input" type="text" placeholder="Ex.: Ler 20 minutos" required autocomplete="off" />
+        </div>
+        <div class="field">
+          <label>Cor</label>
+          <div id="color-swatches" class="color-swatches"></div>
+        </div>
+        <div class="sheet-actions">
+          <button id="habit-delete-btn" type="button" class="btn-danger hidden">Excluir</button>
+          <button type="submit" class="btn-primary">Salvar hábito</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Options & Backup Sheet -->
+  <div id="menu-backdrop" class="sheet-backdrop hidden" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="menu-title" class="sheet-title">Opções & Backup</h2>
+        <button id="menu-close" class="icon-btn" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div class="menu-list">
+        <button id="export-btn" class="menu-item" type="button">
+          <span>Exportar backup (.json)</span>
+          <span class="menu-hint">Salvar histórico</span>
+        </button>
+        <label class="menu-item" for="import-input">
+          <span>Importar backup (.json)</span>
+          <span class="menu-hint">Restaurar dados</span>
+          <input id="import-input" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
